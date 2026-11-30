@@ -3,7 +3,6 @@ PROJECT = smxrtsp
 
 LOC_INC_DIR = include
 LOC_SRC_DIR = src
-SIA_LANG_DIR = streamix-sia-lang
 
 include config.mk
 
@@ -24,17 +23,13 @@ TGT_TPL = $(TGT_CONF)/tpl
 LOCAL_TPL = tpl
 
 SOURCES = main.c \
-		  $(LOC_SRC_DIR)/* \
-		  $(SIA_LANG_DIR)/$(LOC_SRC_DIR)/*
+		  $(LOC_SRC_DIR)/*
 
-INCLUDES = $(LOC_INC_DIR)/* \
-		   $(SIA_LANG_DIR)/$(LOC_INC_DIR)/*
+INCLUDES = $(LOC_INC_DIR)/*
 
 INCLUDES_DIR = -I/usr/include/smx \
 			   -I/usr/include/libbson-1.0 \
 			   -I$(LOC_INC_DIR) \
-			   -I$(SIA_LANG_DIR)/$(LOC_INC_DIR) \
-			   -I$(SIA_LANG_DIR)/uthash/src \
 			   $(patsubst %, -I$(TGT_INCLUDE_BASE)/lib%, $(SMX_LIBS)) \
 			   -I.
 

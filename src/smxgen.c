@@ -13,9 +13,7 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include <ctype.h>
 #include <fts.h>
-#include <errno.h>
 #include "smxconfgen.h"
 #include "smxboxgen.h"
 #include "smxutility.h"
@@ -170,14 +168,14 @@ void smxgen_connect( igraph_t* g, int ident, int eid, int vid, int mode,
 void smxgen_get_box_degrees( igraph_t* g, int id, int* indeg, int* outdeg )
 {
     igraph_vs_t v_cp;
-    igraph_vector_t indegree, outdegree;
+    igraph_vector_int_t indegree, outdegree;
 
     igraph_vs_1( &v_cp, id );
-    igraph_vector_init( &indegree, 1 );
+    igraph_vector_int_init( &indegree, 1 );
     igraph_degree( g, &indegree, v_cp, IGRAPH_IN, 1 );
     *indeg = ( int )VECTOR( indegree )[0];
 
-    igraph_vector_init( &outdegree, 1 );
+    igraph_vector_int_init( &outdegree, 1 );
     igraph_degree( g, &outdegree, v_cp, IGRAPH_OUT, 1 );
     *outdeg = ( int )VECTOR( outdegree )[0];
 }
@@ -261,7 +259,7 @@ int smxgen_insert_ports( igraph_t* g, int id, igraph_neimode_t mode,
     igraph_es_t e_sel;
     igraph_eit_t e_it;
 
-    igraph_es_incident( &e_sel, id, mode );
+    igraph_es_incident( &e_sel, id, mode, true );
     igraph_eit_create( g, e_sel, &e_it );
     while( !IGRAPH_EIT_END( e_it ) ) {
         // generate port code
@@ -287,7 +285,7 @@ void smxgen_network_create( igraph_t* g, int ident, int* tt_vcnt, int* tt_ecnt )
     igraph_eit_t e_it;
     int edge_cnt = igraph_ecount( g );
     struct timespec tt[2*edge_cnt];
-    int eid, vid1, vid2, ch_len, tt_type, i;
+    igraph_int_t eid, vid1, vid2, ch_len, tt_type, i;
     int net_cnt = igraph_vcount( g );
     // init timer structures
     for( i=0; i<edge_cnt; i++ ) {
@@ -303,7 +301,7 @@ void smxgen_network_create( igraph_t* g, int ident, int* tt_vcnt, int* tt_ecnt )
         cgen_net_create( ident, vid1,
                 igraph_cattribute_VAS( g, GV_LABEL, vid1 ),
                 igraph_cattribute_VAS( g, GV_IMPL, vid1 ),
-                igraph_cattribute_VAN( g, GV_TT, vid1 ) );
+                igraph_cattribute_VAN( g, GV_TC, vid1 ) );
         igraph_vs_1( &v_cp, vid1 );
         cgen_net_init( ident, vid1,
                 smxgen_newtork_get_dyn_degree( g, vid1,  IGRAPH_IN ),
@@ -323,7 +321,7 @@ void smxgen_network_create( igraph_t* g, int ident, int* tt_vcnt, int* tt_ecnt )
         // generate channel creation code
         eid = IGRAPH_EIT_GET( e_it );
         ch_len = igraph_cattribute_EAN( g, GE_LEN, eid );
-        tt_type = igraph_cattribute_EAN( g, GE_TYPE, eid );
+        tt_type = igraph_cattribute_EAN( g, GE_TC_TYPE, eid );
         if( tt_type == TIME_TT ) {
             smxgen_network_create_timer( g, ident, eid, edge_cnt, ch_len, tt,
                     tt_vcnt, tt_ecnt );
@@ -346,7 +344,7 @@ void smxgen_network_create( igraph_t* g, int ident, int* tt_vcnt, int* tt_ecnt )
     while( !IGRAPH_EIT_END( e_it ) ) {
         // generate channel creation code
         eid = IGRAPH_EIT_GET( e_it );
-        tt_type = igraph_cattribute_EAN( g, GE_TYPE, eid );
+        tt_type = igraph_cattribute_EAN( g, GE_TC_TYPE, eid );
         if( tt_type != TIME_TT ) {
             // generate connection code for a channel and its connecting boxes
             igraph_edge( g, eid, &vid1, &vid2 );
@@ -378,7 +376,7 @@ void smxgen_network_create( igraph_t* g, int ident, int* tt_vcnt, int* tt_ecnt )
     while( !IGRAPH_EIT_END( e_it ) ) {
         // generate channel creation code
         eid = IGRAPH_EIT_GET( e_it );
-        tt_type = igraph_cattribute_EAN( g, GE_TYPE, eid );
+        tt_type = igraph_cattribute_EAN( g, GE_TC_TYPE, eid );
         if( tt_type != TIME_TT ) {
             // generate connection code for a channel and its connecting boxes
             igraph_edge( g, eid, &vid1, &vid2 );
@@ -412,7 +410,7 @@ void smxgen_network_create_timer( igraph_t* g, int ident, int eid, int edge_cnt,
     struct timespec dtt;
     int net_cnt = igraph_vcount( g );
     const char* port_name = igraph_cattribute_EAS( g, GE_LABEL, eid );
-    int stt_idx, dtt_idx, ch_idx1, ch_idx2, ch_idx3, vid1, vid2, stt_id, dtt_id;
+    igraph_int_t stt_idx, dtt_idx, ch_idx1, ch_idx2, ch_idx3, vid1, vid2, stt_id, dtt_id;
     stt.tv_sec = igraph_cattribute_EAN( g, GE_STS, eid );
     stt.tv_nsec = igraph_cattribute_EAN( g, GE_STNS, eid );
     dtt.tv_sec = igraph_cattribute_EAN( g, GE_DTS, eid );
@@ -504,7 +502,7 @@ void smxgen_network_destroy( igraph_t* g, int ident, int tt_vcnt, int tt_ecnt )
     igraph_vit_t v_it;
     igraph_es_t e_sel;
     igraph_eit_t e_it;
-    int eid, vid1, vid2, edge_cnt = igraph_ecount( g ), i;
+    igraph_int_t eid, vid1, vid2, edge_cnt = igraph_ecount( g ), i;
     int net_cnt = igraph_vcount( g );
     // for all channels
     e_sel = igraph_ess_all( IGRAPH_EDGEORDER_ID );
@@ -549,7 +547,7 @@ int smxgen_newtork_get_dyn_degree( igraph_t* g, int vid, igraph_neimode_t mode )
     int eid;
     igraph_es_t e_sel;
     igraph_eit_t e_it;
-    igraph_es_incident( &e_sel, vid, mode );
+    igraph_es_incident( &e_sel, vid, mode, true );
     igraph_eit_create( g, e_sel, &e_it );
     while( !IGRAPH_EIT_END( e_it ) ) {
         // generate channel creation code

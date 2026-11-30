@@ -1,6 +1,4 @@
-#include "igraph.h"
 #include "smxgen.h"
-#include "siagen.h"
 #include "defines.h"
 #include <stdio.h>
 #include <string.h>
@@ -8,6 +6,9 @@
 #include <sys/stat.h>
 
 FILE* __src_file;
+
+#define G_FMT_GML       "gml"
+#define G_FMT_GRAPHML   "graphml"
 
 int get_path_size( const char* str )
 {
@@ -42,8 +43,6 @@ int get_name_size( const char* str )
 int main( int argc, char **argv )
 {
     igraph_t g;
-    igraph_t g_new;
-    sia_t* symbols = NULL;
     const char* src_file_name;
     char* build_path = NULL;
     char* box_path = NULL;
@@ -57,11 +56,9 @@ int main( int argc, char **argv )
     char* path_main_sia;
     char* format;
     FILE* ifile;
-    FILE* out_file;
     int path_size, name_size;
     int c;
-    bool gen_sia = true;
-    igraph_i_set_attribute_table( &igraph_cattribute_table );
+    igraph_set_attribute_table( &igraph_cattribute_table );
 
     while( ( c = getopt( argc, argv, "hvSa:b:d:s:e:p:f:" ) ) != -1 )
         switch( c ) {
@@ -102,7 +99,6 @@ int main( int argc, char **argv )
                 schema_defs = optarg;
                 break;
             case 'S':
-                gen_sia = false;
                 break;
             case 'f':
                 format = optarg;
@@ -163,29 +159,6 @@ int main( int argc, char **argv )
     }
     fclose( ifile );
 
-    // GENERATE RTS SIA CODE
-    if( gen_sia )
-    {
-        siagen( &g_new, &g, &symbols );
-        siagen_write( &symbols, path_sia, format );
-
-        out_file = fopen( path_main_sia, "w" );
-
-        if( strcmp( format, G_FMT_GML ) == 0 ) {
-            igraph_write_graph_gml( &g_new, out_file, NULL, G_GML_HEAD );
-        }
-        else if( strcmp( format, G_FMT_GRAPHML ) == 0 ) {
-            igraph_write_graph_graphml( &g_new, out_file, 0 );
-        }
-        else {
-            printf( "Unknown format '%s'!\n", format );
-            return -1;
-        }
-
-        fclose( out_file );
-        igraph_destroy( &g_new );
-    }
-
     // GENERATE BOX HEADER AND TEMPLATE FILES
     igraph_cattribute_GAS_set( &g, "author", author );
     igraph_cattribute_GAS_set( &g, "name", file_name );
@@ -220,7 +193,6 @@ int main( int argc, char **argv )
     free( path_sia );
 
     igraph_destroy( &g );
-    siagen_destroy( &symbols );
 
     return 0;
 }
