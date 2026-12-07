@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fts.h>
+#include "graph_defines.h"
 #include "smxconfgen.h"
 #include "smxboxgen.h"
 #include "smxutility.h"
@@ -301,7 +302,8 @@ void smxgen_network_create( igraph_t* g, int ident, int* tt_vcnt, int* tt_ecnt )
         cgen_net_create( ident, vid1,
                 igraph_cattribute_VAS( g, GV_LABEL, vid1 ),
                 igraph_cattribute_VAS( g, GV_IMPL, vid1 ),
-                igraph_cattribute_VAN( g, GV_TC, vid1 ) );
+                igraph_cattribute_VAN( g, GV_TC, vid1 ),
+                igraph_cattribute_VAN( g, GV_TYPE, vid1 ) );
         igraph_vs_1( &v_cp, vid1 );
         cgen_net_init( ident, vid1,
                 smxgen_newtork_get_dyn_degree( g, vid1,  IGRAPH_IN ),
@@ -331,6 +333,7 @@ void smxgen_network_create( igraph_t* g, int ident, int* tt_vcnt, int* tt_ecnt )
             cgen_channel_create( ident, eid,
                     igraph_cattribute_EAN( g, GE_DSRC, eid ),
                     igraph_cattribute_EAN( g, GE_DDST, eid ),
+                    igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
                     ch_len, port_name );
         }
         IGRAPH_EIT_NEXT( e_it );
@@ -423,7 +426,7 @@ void smxgen_network_create_timer( igraph_t* g, int ident, int eid, int edge_cnt,
         stt_id = stt_idx + net_cnt;
         tt[stt_idx].tv_sec = stt.tv_sec;
         tt[stt_idx].tv_nsec = stt.tv_nsec;
-        cgen_net_create( ident, stt_id, TEXT_TF, TEXT_TF, 3 );
+        cgen_net_create( ident, stt_id, TEXT_TF, TEXT_TF, 3, BOX_TYPE_BOX );
         cgen_net_init_tf( ident, stt_id, stt.tv_sec, stt.tv_nsec );
         ( *tt_vcnt )++;
     }
@@ -434,7 +437,7 @@ void smxgen_network_create_timer( igraph_t* g, int ident, int eid, int edge_cnt,
         dtt_id = dtt_idx + net_cnt;
         tt[dtt_idx].tv_sec = dtt.tv_sec;
         tt[dtt_idx].tv_nsec = dtt.tv_nsec;
-        cgen_net_create( ident, dtt_id, TEXT_TF, TEXT_TF, 3 );
+        cgen_net_create( ident, dtt_id, TEXT_TF, TEXT_TF, 3, BOX_TYPE_BOX );
         cgen_net_init_tf( ident, dtt_id, dtt.tv_sec, dtt.tv_nsec );
         ( *tt_vcnt )++;
     }
@@ -445,9 +448,13 @@ void smxgen_network_create_timer( igraph_t* g, int ident, int eid, int edge_cnt,
             && ( stt.tv_nsec == dtt.tv_nsec ) ) {
         // both veryices are time-triggered at the same rate
         cgen_channel_create( ident, ch_idx1,
-                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2, 1, port_name );
+                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2,
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                1, port_name );
         cgen_channel_create( ident, ch_idx2, 1,
-                igraph_cattribute_EAN( g, GE_DDST, eid ), 1, port_name );
+                igraph_cattribute_EAN( g, GE_DDST, eid ),
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                1, port_name );
         cgen_connect_tf( ident, stt_id, ch_idx1, ch_idx2, port_name );
         ( *tt_ecnt )++;
     }
@@ -455,13 +462,19 @@ void smxgen_network_create_timer( igraph_t* g, int ident, int eid, int edge_cnt,
             && ( ( dtt.tv_sec != 0 ) || ( dtt.tv_nsec != 0 ) ) ) {
         // both vertices are time-timetriggered at a different rate
         cgen_channel_create( ident, ch_idx1,
-                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2, 1, port_name );
-        cgen_channel_create( ident, ch_idx2, 1, 2, 1, port_name );
+                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2,
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                1, port_name );
+        cgen_channel_create( ident, ch_idx2, 1, 2,
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                1, port_name );
         ( *tt_ecnt )++;
         cgen_connect_tf( ident, stt_id, ch_idx1, ch_idx2, port_name );
         ch_idx3 = edge_cnt + *tt_ecnt;
         cgen_channel_create( ident, ch_idx3, 1,
-                igraph_cattribute_EAN( g, GE_DDST, eid ), 1, port_name );
+                igraph_cattribute_EAN( g, GE_DDST, eid ),
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                1, port_name );
         cgen_connect_tf( ident, dtt_id, ch_idx2, ch_idx3, port_name );
         ch_idx2 = ch_idx3;
         ( *tt_ecnt )++;
@@ -469,19 +482,26 @@ void smxgen_network_create_timer( igraph_t* g, int ident, int eid, int edge_cnt,
     else if( ( stt.tv_sec != 0 ) || ( stt.tv_nsec != 0 ) ) {
         // only the source vertex is time-triggered
         cgen_channel_create( ident, ch_idx1,
-                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2, 1, port_name );
+                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2,
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                1, port_name );
         cgen_channel_create( ident, ch_idx2, 1,
-                igraph_cattribute_EAN( g, GE_DDST, eid ), ch_len, port_name );
+                igraph_cattribute_EAN( g, GE_DDST, eid ),
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                ch_len, port_name );
         cgen_connect_tf( ident, stt_id, ch_idx1, ch_idx2, port_name );
         ( *tt_ecnt )++;
     }
     else if( ( dtt.tv_sec != 0 ) || ( dtt.tv_nsec != 0 ) ) {
         // only the target vertex is time-triggered
         cgen_channel_create( ident, ch_idx1,
-                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2, ch_len,
-                port_name );
+                igraph_cattribute_EAN( g, GE_DSRC, eid ), 2,
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                ch_len, port_name );
         cgen_channel_create( ident, ch_idx2, 1,
-                igraph_cattribute_EAN( g, GE_DDST, eid ), 1, port_name );
+                igraph_cattribute_EAN( g, GE_DDST, eid ),
+                igraph_cattribute_EAN( g, GE_SEM_TYPE, eid ),
+                1, port_name );
         cgen_connect_tf( ident, dtt_id, ch_idx1, ch_idx2, port_name );
         ( *tt_ecnt )++;
     }

@@ -61,7 +61,9 @@ int main( int argc, char **argv )
     igraph_set_attribute_table( &igraph_cattribute_table );
 
     while( ( c = getopt( argc, argv, "hvSa:b:d:s:e:p:f:" ) ) != -1 )
-        switch( c ) {
+    {
+        switch( c )
+        {
             case 'h':
                 printf( "Usage:\n  %s [OPTION...] FILE\n\n", argv[0] );
                 printf( "Options:\n" );
@@ -114,7 +116,10 @@ int main( int argc, char **argv )
             default:
                 abort();
         }
-    if( argc <= optind ) {
+    }
+
+    if( argc <= optind )
+    {
         fprintf( stderr, "Missing argument!\n" );
         return -1;
     }
@@ -133,11 +138,22 @@ int main( int argc, char **argv )
     memcpy( file_name, &src_file_name[ path_size ], name_size );
     file_name[ name_size ] = '\0';
 
-    if( build_path == NULL ) build_path = DIR_BUILD;
+    if( build_path == NULL )
+    {
+        build_path = DIR_BUILD;
+    }
     mkdir( build_path, 0755 );
-    if( box_path == NULL ) box_path = DIR_BOXES;
+
+    if( box_path == NULL )
+    {
+        box_path = DIR_BOXES;
+    }
     mkdir( box_path, 0755 );
-    if( format == NULL ) format = "graphml";
+
+    if( format == NULL )
+    {
+        format = G_FMT_GRAPHML;
+    }
 
     path_main = malloc( strlen( file_name ) + strlen( build_path ) + 4 );
     sprintf( path_main, "%s/%s.c", build_path, file_name );
@@ -147,10 +163,12 @@ int main( int argc, char **argv )
     path_sia = malloc( strlen( build_path ) + 5 );
     sprintf( path_sia, "%s/sia", build_path );
     mkdir( path_sia, 0755 );
-    if( strcmp( format, G_FMT_GML ) == 0 ) {
+    if( strcmp( format, G_FMT_GML ) == 0 )
+    {
         igraph_read_graph_gml( &g, ifile );
     }
-    else if( strcmp( format, G_FMT_GRAPHML ) == 0 ) {
+    else if( strcmp( format, G_FMT_GRAPHML ) == 0 )
+    {
         igraph_read_graph_graphml( &g, ifile, 0 );
     }
     else {

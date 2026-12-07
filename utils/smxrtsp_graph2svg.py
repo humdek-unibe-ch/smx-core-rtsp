@@ -48,7 +48,7 @@ def main():
         if(v['func'] != "smx_rn"):
             v['label'] += "\n" + ('!' if v['location'] else '') + v['func'];
             v['shape'] = 'rect';
-        if( v['tt'] > 0 ):
+        if( v['tc'] > 0 ):
             v['shape'] = 'diamond';
     for e in g.es:
         if( e['len'] > 1 ):

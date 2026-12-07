@@ -1,13 +1,14 @@
 #include "codegen.h"
 #include "defines.h"
+#include "graph_defines.h"
 #include <stdarg.h>
 #include <stdio.h>
 
 extern FILE* __src_file;
 
 /******************************************************************************/
-void cgen_channel_create( int ident, int id, int dsrc, int ddst, int len,
-        const char* name )
+void cgen_channel_create( int ident, int id, int dsrc, int ddst, int semantic,
+        int len, const char* name )
 {
     cgen_ident( ident );
     cgen_print( "SMX_CHANNEL_CREATE( %d, %d, ", id, len );
@@ -19,6 +20,15 @@ void cgen_channel_create( int ident, int id, int dsrc, int ddst, int len,
         cgen_print( "SMX_FIFO_D" );
     else
         cgen_print( "SMX_FIFO" );
+    // cgen_print( ", " );
+    // if( semantic )
+    // {
+    //     cgen_print( "SMX_CHANNEL_SEMANTIC_RECORD" );
+    // }
+    // else
+    // {
+    //     cgen_print( "SMX_CHANNEL_SEMANTIC_SAMPLE" );
+    // }
     cgen_print( ", %s );\n", name );
 }
 
@@ -115,11 +125,34 @@ void cgen_net_init_tf( int ident, int id, int sec, int nsec )
 
 /******************************************************************************/
 void cgen_net_create( int ident, int id, const char* net_name,
-        const char* box_name, int prio )
+        const char* box_name, int prio, int type )
 {
     cgen_ident( ident );
     cgen_print( "SMX_NET_CREATE( %d, %s, %s, %d );\n", id, net_name, box_name,
             prio );
+    // cgen_print( "SMX_NET_CREATE( %d, %s, %s, %d, ", id, net_name, box_name,
+    //         prio );
+    // if( type == BOX_TYPE_SRC )
+    // {
+    //     cgen_print( "SMX_NET_TYPE_SRC" );
+    // }
+    // else if( type == BOX_TYPE_SNK )
+    // {
+    //     cgen_print( "SMX_NET_TYPE_SNK" );
+    // }
+    // else if( type == BOX_TYPE_PRC )
+    // {
+    //     cgen_print( "SMX_NET_TYPE_PRC" );
+    // }
+    // else if( type == BOX_TYPE_CTL )
+    // {
+    //     cgen_print( "SMX_NET_TYPE_CTL" );
+    // }
+    // else
+    // {
+    //     cgen_print( "SMX_NET_TYPE_BOX" );
+    // }
+    // cgen_print( " );\n" );
 }
 
 /******************************************************************************/
