@@ -1,7 +1,14 @@
 # Changelog
 
 -------------------
-## `v1.1.6` (latest)
+## `v1.2.0` (latest)
+
+### Changes
+- Update to new utility library `libsmxutils-1.2`.
+- Update to new dependency library `libsmxigraph-1.1`.
+
+-------------------
+## `v1.1.6`
 
 ### New Features
 - Allow to skip SIA generation.
